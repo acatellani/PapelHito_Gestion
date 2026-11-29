@@ -1,0 +1,3 @@
+{
+  "armado_agenda_a5": {"nombre": "Armado completo agenda A5 tapa dura (imprimir, laminar, cortar, pegar, anillar)", "min_persona": 30, "min_maquina": 0, "maquina": null, "por": "agenda", "estado": "referencia", "nota": "Del ejercicio de 50 agendas: tiempo total mezclado. Conviene separarlo en procesos (impresión = máquina; laminar, cortar, anillar = persona)."}
+}

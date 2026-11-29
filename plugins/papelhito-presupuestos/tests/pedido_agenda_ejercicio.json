@@ -1,0 +1,29 @@
+{
+  "cliente": {"nombre": "Caso de prueba", "contacto": ""},
+  "items": [
+    {
+      "descripcion": "Agenda 2027 semanal A5, tapa dura, anillado doble alambre",
+      "cantidad": 50,
+      "componentes": [
+        {"nombre": "Interior (178 págs., 89 hojas)",
+         "materiales": [
+           {"insumo": "papel_a5_80", "cantidad": 89},
+           {"insumo": "tinta_arjet_eternity", "cantidad": 2.06762, "_nota": "1,38 ml teóricos + 50% (valor exacto del ejercicio)"}
+         ]},
+        {"nombre": "Tapa y contratapa",
+         "materiales": [
+           {"insumo": "carton_2mm_a4", "cantidad": 1},
+           {"insumo": "foto_arjet_115_a4", "cantidad": 2},
+           {"insumo": "film_laminado_330", "cantidad": 0.46}
+         ],
+         "impresiones": [{"perfil": "l3210_foto_color_plena", "caras": 2, "formato": "A4"}]},
+        {"nombre": "Hoja interior de tapa", "materiales": [{"insumo": "natucraft_a4", "cantidad": 1}]},
+        {"nombre": "Sobre interno", "materiales": [{"insumo": "kraft_270_a4", "cantidad": 1}]},
+        {"nombre": "Anillado", "materiales": [{"insumo": "aro_doble_alambre", "cantidad": 1}]}
+      ],
+      "procesos": [{"proceso": "armado_agenda_a5"}],
+      "aplicar_tramo": false
+    }
+  ],
+  "condiciones": {"validez_dias": 7, "pago": "50% de seña al confirmar y 50% contra entrega", "facturacion": "Precio final, con Factura C"}
+}

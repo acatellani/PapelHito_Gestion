@@ -1,0 +1,22 @@
+{
+  "l3210_escritorio": {"nombre": "Epson L3210 (escritorio)", "recambio": 550000, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "l3210_repisa": {"nombre": "Epson L3210 (repisa)", "recambio": 550000, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "f170": {"nombre": "Epson F170 (sublimación)", "recambio": 780000, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "l380": {"nombre": "Epson L380", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "pantum_p2509w": {"nombre": "Pantum P2509W (láser)", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "cameo4": {"nombre": "Cameo 4 Plus", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "plotter_sigmaster": {"nombre": "Plotter de corte Sigmaster 63 cm", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "guillotina_pro": {"nombre": "Guillotina profesional", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "guillotina_chica": {"nombre": "Guillotina pequeña", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "plastificadora_scp": {"nombre": "Plastificadora SCP", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "laminadora_dasa": {"nombre": "Laminadora Dasa", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "anilladora_espiral": {"nombre": "Anilladora espiral Global", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "wireo_m10": {"nombre": "Wire-O M10", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "wirecraft_m14": {"nombre": "Wire Craft M14", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "disc_binder": {"nombre": "Global disc binder", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "redondeadora": {"nombre": "Redondeadora de puntas", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "plancha_38": {"nombre": "Plancha plana 38x38", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "prensa_tazas": {"nombre": "Prensa de tazas", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "plancha_8en1": {"nombre": "Plancha 8 en 1", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"},
+  "pinza_pines_58": {"nombre": "Pinza de pines 58 mm", "recambio": null, "vida_meses": null, "horas_mes": null, "mant_mes": null, "estado": "pendiente"}
+}

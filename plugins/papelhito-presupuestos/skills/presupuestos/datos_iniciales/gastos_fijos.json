@@ -1,0 +1,19 @@
+{
+  "alquiler": {"nombre": "Alquiler (proyectado; hoy trabaja desde su casa)", "monto": 400000, "incluir": true, "estado": "referencia"},
+  "electricidad": {"nombre": "Electricidad (proyectado)", "monto": 120000, "incluir": true, "estado": "referencia"},
+  "agua": {"nombre": "Agua", "monto": 20000, "incluir": true, "estado": "referencia"},
+  "internet": {"nombre": "Internet", "monto": 20000, "incluir": true, "estado": "referencia"},
+  "celular": {"nombre": "Celular", "monto": 30000, "incluir": true, "estado": "referencia"},
+  "monotributo": {"nombre": "Monotributo (sin verificar)", "monto": 50000, "incluir": true, "estado": "referencia"},
+  "municipalidad": {"nombre": "Municipalidad", "monto": 15000, "incluir": true, "estado": "referencia"},
+  "inmobiliario": {"nombre": "Inmobiliario", "monto": 7500, "incluir": true, "estado": "referencia"},
+  "aps_otros": {"nombre": "APS / otros (alcance por precisar)", "monto": 30000, "incluir": true, "estado": "referencia"},
+  "contadora": {"nombre": "Contadora", "monto": 55000, "incluir": true, "estado": "confirmado"},
+  "suscripciones": {"nombre": "Suscripciones (aprox.)", "monto": 35000, "incluir": true, "estado": "referencia"},
+  "seguro": {"nombre": "Seguro local/equipos", "monto": null, "incluir": true, "estado": "pendiente"},
+  "limpieza": {"nombre": "Limpieza e higiene", "monto": null, "incluir": true, "estado": "pendiente"},
+  "publicidad": {"nombre": "Publicidad fija", "monto": null, "incluir": true, "estado": "pendiente"},
+  "transporte": {"nombre": "Transporte fijo", "monto": null, "incluir": true, "estado": "pendiente"},
+  "mantenimiento": {"nombre": "Mantenimiento fijo", "monto": null, "incluir": true, "estado": "pendiente"},
+  "imprevistos": {"nombre": "Imprevistos", "monto": null, "incluir": true, "estado": "pendiente"}
+}

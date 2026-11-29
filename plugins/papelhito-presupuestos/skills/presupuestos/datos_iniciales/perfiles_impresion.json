@@ -1,0 +1,10 @@
+{
+  "l3210_comun_bn_semiplena": {"impresora": "l3210_escritorio", "papel": "comun", "color": "bn", "cobertura": "semiplena", "ml_por_a4": 0.144, "tinta": "tinta_arjet_eternity", "estado": "estimado", "nota": "Rendimiento Epson: 65 ml negro = 4.500 pág. al 5%. Semiplena = 50%."},
+  "l3210_comun_bn_plena": {"impresora": "l3210_escritorio", "papel": "comun", "color": "bn", "cobertura": "plena", "ml_por_a4": 0.289, "tinta": "tinta_arjet_eternity", "estado": "estimado", "nota": "Doble de semiplena."},
+  "l3210_comun_color_semiplena": {"impresora": "l3210_escritorio", "papel": "comun", "color": "color", "cobertura": "semiplena", "ml_por_a4": 0.26, "tinta": "tinta_arjet_eternity", "estado": "estimado", "nota": "Rendimiento Epson: 3 x 65 ml color = 7.500 pág. escalado a 50%."},
+  "l3210_comun_color_plena": {"impresora": "l3210_escritorio", "papel": "comun", "color": "color", "cobertura": "plena", "ml_por_a4": 0.52, "tinta": "tinta_arjet_eternity", "estado": "estimado", "nota": "Doble de semiplena."},
+  "l3210_foto_bn_semiplena": {"impresora": "l3210_escritorio", "papel": "fotografico", "color": "bn", "cobertura": "semiplena", "ml_por_a4": 0.5, "tinta": "tinta_arjet_eternity", "estado": "estimado", "nota": "Papel fotográfico en calidad alta consume bastante más que el común. A medir."},
+  "l3210_foto_bn_plena": {"impresora": "l3210_escritorio", "papel": "fotografico", "color": "bn", "cobertura": "plena", "ml_por_a4": 1.0, "tinta": "tinta_arjet_eternity", "estado": "estimado", "nota": "A medir."},
+  "l3210_foto_color_semiplena": {"impresora": "l3210_escritorio", "papel": "fotografico", "color": "color", "cobertura": "semiplena", "ml_por_a4": 1.0, "tinta": "tinta_arjet_eternity", "estado": "estimado", "nota": "Mitad de plena. A medir."},
+  "l3210_foto_color_plena": {"impresora": "l3210_escritorio", "papel": "fotografico", "color": "color", "cobertura": "plena", "ml_por_a4": 2.0, "tinta": "tinta_arjet_eternity", "estado": "estimado", "nota": "Estimación del ejercicio de las agendas (tapas). A medir con prueba real."}
+}

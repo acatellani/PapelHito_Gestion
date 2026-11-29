@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<title>USO INTERNO $numero · Papelhito</title>
+<style>
+@page{size:A4;margin:14mm 14mm 16mm}
+:root{--vio:#7E6B8F;--vio2:#EFEAF3;--ink:#241E2A;--mut:#6B6474;--line:#E2DDE9;--ok:#1F7A5C;--warn:#B4530A}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:400 9.5pt/1.4 "Segoe UI",Figtree,system-ui,-apple-system,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--vio);padding-bottom:8px;margin-bottom:14px}
+header img{width:56px;height:56px;border-radius:50%}
+.sello{border:2px solid var(--warn);color:var(--warn);font-weight:700;letter-spacing:.18em;padding:3px 10px;border-radius:4px;font-size:9pt}
+.doc{text-align:right}.doc h1{font:400 17pt/1.1 Georgia,serif;color:var(--vio);margin:0}.doc p{margin:2px 0 0;color:var(--mut)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.kp div{background:var(--vio2);border-radius:8px;padding:8px 12px}
+.kp small{display:block;font-size:7.5pt;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.kp b{font:400 15pt Georgia,serif}.kp .g b{color:var(--ok)}
+h2{font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:var(--vio);margin:16px 0 6px;font-weight:600}
+.barra{display:flex;height:18px;border-radius:5px;overflow:hidden;margin-bottom:6px}
+.barra span{display:block;height:100%}
+.ley{list-style:none;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:8.5pt}
+.ley i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:7.5pt;letter-spacing:.1em;text-transform:uppercase;color:var(--vio);font-weight:600;border-bottom:1px solid var(--vio);padding:4px 6px}
+td{padding:4px 6px;border-bottom:1px solid var(--line)}
+tfoot td{font-weight:700;border-bottom:0}
+.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.gan td{color:var(--ok);font-weight:700}
+.item{break-inside:avoid;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:10px}
+.item h3{margin:0 0 4px;font-size:11pt}.item h3 small{color:var(--mut);font-weight:400}
+.kpis{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;color:var(--mut)}.kpis b{color:var(--ink)}
+.dos{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;align-items:start}
+.nota{color:var(--warn);margin:6px 0 0}
+.av{list-style:none;padding:0;margin:0}.refs{color:var(--mut);font-size:8.5pt;margin:6px 0 0}.av li{padding:3px 0;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;min-width:70px;font-size:7.5pt;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-right:8px;border-radius:99px;padding:1px 7px;text-align:center}
+.tag.pendiente{background:#FCE7C4;color:#8A4A06}.tag.estimado,.tag.referencia{background:#E6E1EC;color:#4A4352}
+.pie{color:var(--mut);font-size:8pt;margin-top:12px}
+</style></head><body>
+<header><img src="$logo" alt=""><span class="sello">USO INTERNO</span><div class="doc"><h1>Desglose $numero</h1><p>$cliente · $fecha</p></div></header>
+<div class="kp"><div><small>Precio al cliente</small><b>$total</b></div><div><small>Costo total</small><b>$costo</b></div><div class="g"><small>Ganancia</small><b>$ganancia</b></div></div>
+<h2>A dónde va la plata</h2>
+<div class="barra">$barra</div>
+<ul class="ley">$leyenda</ul>
+<table><thead><tr><th>Rubro</th><th class="n">Monto</th><th class="n">% del precio</th></tr></thead><tbody>$filas_rubros</tbody></table>
+<h2>Detalle por ítem</h2>
+$items
+<h2>Datos no firmes en este cálculo</h2>
+<ul class="av">$avisos</ul>
+$referencias
+<p class="pie">Gastos fijos cargados: $fijos_mes por mes → $fijos_hora por hora de taller (persona + máquina). Desgaste = aporte al fondo de mantenimiento y recambio de máquinas. Este documento no se envía al cliente.</p>
+</body></html>

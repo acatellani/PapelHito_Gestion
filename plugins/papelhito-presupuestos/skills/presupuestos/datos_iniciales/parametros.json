@@ -1,0 +1,15 @@
+{
+  "horas_mes": {"valor": 160, "estado": "referencia", "nota": "Horas de trabajo al mes (persona + máquina)"},
+  "pct_vendible": {"valor": 70, "estado": "referencia", "nota": "% de esas horas que se venden"},
+  "hora_ejecucion": {"valor": 4800, "estado": "confirmado", "nota": "$ por hora de trabajo en taller (corte, armado, laminado...). Solo mano de obra"},
+  "hora_diseno": {"valor": 10700, "estado": "confirmado", "nota": "$ por hora de diseño, base (sin recargo)"},
+  "niveles_diseno": {"valor": {"adaptacion": 0, "nuevo": 25, "complejo": 50}, "estado": "pendiente", "nota": "Recargo % sobre la hora de diseño según el tipo de trabajo. adaptacion = modificar algo existente; nuevo = diseño desde cero; complejo = muy particular o urgente"},
+  "recargo_sitio_pct": {"valor": 30, "estado": "pendiente", "nota": "Recargo % sobre la hora de ejecución cuando se trabaja en el lugar del cliente"},
+  "cargo_salida": {"valor": null, "estado": "pendiente", "nota": "$ fijo por cada salida al lugar del cliente (traslado). Se cobra tal cual, sin margen"},
+  "margen": {"valor": 25, "estado": "referencia", "nota": "Margen normal % sobre la venta: precio = costo / (1 - margen)"},
+  "margen_minimo": {"valor": 12, "estado": "pendiente", "nota": "Margen % que nunca se perfora, ni con descuento por cantidad"},
+  "tramos_cantidad": {"valor": [10, 25, 50, 100], "estado": "referencia", "nota": "Desde qué cantidades baja el margen (del normal al mínimo en 4 pasos)"},
+  "merma_pct": {"valor": 0, "estado": "pendiente", "nota": "Merma % por defecto para materiales sin merma propia"},
+  "redondeo": {"valor": 10, "estado": "referencia", "nota": "Los precios al cliente se redondean hacia arriba a múltiplos de este valor"},
+  "validez_dias": {"valor": 7, "estado": "confirmado", "nota": "Validez sugerida del presupuesto (se confirma al cerrar)"}
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<title>Presupuesto $numero · Papelhito</title>
+<style>
+@page{size:A4;margin:16mm 16mm 18mm}
+:root{--vio:#7E6B8F;--vio2:#EFEAF3;--ink:#241E2A;--mut:#6B6474;--line:#E2DDE9}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:400 10.5pt/1.45 "Segoe UI",Figtree,system-ui,-apple-system,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--vio);padding-bottom:10px;margin-bottom:18px}
+header img{width:84px;height:84px;border-radius:50%}
+.doc{text-align:right}
+.doc h1{font:400 24pt/1.1 Georgia,"Times New Roman",serif;color:var(--vio);margin:0 0 4px}
+.doc p{margin:0;color:var(--mut);font-size:9.5pt}
+.doc b{color:var(--ink)}
+.cli{background:var(--vio2);border-radius:8px;padding:10px 14px;margin-bottom:18px}
+.cli small{display:block;text-transform:uppercase;letter-spacing:.14em;font-size:7.5pt;color:var(--vio);font-weight:600}
+.cli b{font-size:12pt}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:7.5pt;letter-spacing:.14em;text-transform:uppercase;color:var(--vio);font-weight:600;border-bottom:1px solid var(--vio);padding:6px 8px}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th.n{text-align:right}
+.tot{display:flex;justify-content:flex-end;margin:14px 0 22px}
+.tot div{background:var(--vio);color:#fff;border-radius:8px;padding:10px 18px;text-align:right}
+.tot small{display:block;font-size:8pt;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.tot b{font:400 20pt/1.1 Georgia,serif}
+h2{font-size:8pt;letter-spacing:.14em;text-transform:uppercase;color:var(--vio);margin:0 0 6px;font-weight:600}
+ul{margin:0;padding-left:16px;color:var(--ink);font-size:9.5pt}
+li{margin-bottom:3px}
+.leyenda{color:var(--mut);font-size:8.5pt;margin-top:10px}
+footer{margin-top:30px;padding-top:10px;border-top:1px solid var(--line);text-align:center;color:var(--mut);font-size:8.5pt}
+footer em{font-family:Georgia,serif;color:var(--vio);font-style:italic}
+</style></head><body>
+<header><img src="$logo" alt="Papelhito"><div class="doc"><h1>Presupuesto</h1><p>N.º <b>$numero</b></p><p>$fecha</p></div></header>
+<div class="cli"><small>Para</small><b>$cliente</b> <span style="color:var(--mut)">$contacto</span></div>
+<table><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">Precio unit.</th><th class="n">Subtotal</th></tr></thead>
+<tbody>
+$filas
+</tbody></table>
+<div class="tot"><div><small>Total</small><b>$total</b></div></div>
+<h2>Condiciones</h2>
+<ul>
+$condiciones
+</ul>
+<p class="leyenda">$leyenda_precio</p>
+<footer><em>Papelhito</em> · Soluciones gráficas &amp; Eventos</footer>
+</body></html>

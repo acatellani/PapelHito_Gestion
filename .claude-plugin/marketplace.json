@@ -1,0 +1,11 @@
+{
+  "name": "papelhito",
+  "owner": {"name": "Papelhito"},
+  "plugins": [
+    {
+      "name": "papelhito-presupuestos",
+      "source": "./plugins/papelhito-presupuestos",
+      "description": "Presupuestos de Papelhito: costo real + PDF al cliente + desglose interno."
+    }
+  ]
+}

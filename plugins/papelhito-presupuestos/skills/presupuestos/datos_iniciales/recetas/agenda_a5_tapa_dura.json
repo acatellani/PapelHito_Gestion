@@ -1,0 +1,82 @@
+{
+  "descripcion": "Agenda 2027 semanal A5, tapa dura, anillado doble alambre",
+  "cantidad": 50,
+  "componentes": [
+    {
+      "nombre": "Interior (178 págs., 89 hojas)",
+      "materiales": [
+        {
+          "insumo": "papel_a5_80",
+          "cantidad": 89
+        }
+      ],
+      "impresiones": [
+        {
+          "perfil": "l3210_comun_bn_semiplena",
+          "caras": 176,
+          "formato": "A5",
+          "fraccion": 0.1076,
+          "desperdicio_pct": 50
+        }
+      ]
+    },
+    {
+      "nombre": "Tapa y contratapa",
+      "materiales": [
+        {
+          "insumo": "carton_2mm_a4",
+          "cantidad": 1
+        },
+        {
+          "insumo": "foto_arjet_115_a4",
+          "cantidad": 2
+        },
+        {
+          "insumo": "film_laminado_330",
+          "cantidad": 0.46
+        }
+      ],
+      "impresiones": [
+        {
+          "perfil": "l3210_foto_color_plena",
+          "caras": 2,
+          "formato": "A4"
+        }
+      ]
+    },
+    {
+      "nombre": "Hoja interior de tapa",
+      "materiales": [
+        {
+          "insumo": "natucraft_a4",
+          "cantidad": 1
+        }
+      ]
+    },
+    {
+      "nombre": "Sobre interno",
+      "materiales": [
+        {
+          "insumo": "kraft_270_a4",
+          "cantidad": 1
+        }
+      ]
+    },
+    {
+      "nombre": "Anillado",
+      "materiales": [
+        {
+          "insumo": "aro_doble_alambre",
+          "cantidad": 1
+        }
+      ]
+    }
+  ],
+  "procesos": [
+    {
+      "proceso": "armado_agenda_a5"
+    }
+  ],
+  "aplicar_tramo": false,
+  "_nota": "Receta del ejercicio de 50 agendas. Interior: 178 págs. (176 impresas), cobertura 5,38%. El armado de 30 min mezcla persona y máquina: conviene separarlo en procesos."
+}
