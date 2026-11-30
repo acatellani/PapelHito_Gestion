@@ -15,8 +15,8 @@ Antes de arrancar, explicarle en 2 líneas para qué sirve: dejar cargado cuánt
    → `guardar fijos alquiler incluir=true|false monto=...`
 3. **Gastos fijos reales.** Recorrer `mostrar fijos`. Para cada uno: confirmar el monto (pasa a `estado=confirmado`), cambiarlo, o dejarlo pendiente. Primero los que hoy paga de verdad: luz, internet, celular, monotributo, contadora.
 4. **Horas.** Horas de trabajo al mes (sugerido 160) y % que se vende (sugerido 70%). Explicar que de ahí sale cuánto pesa cada hora en gastos fijos: hoy, $782.500 ÷ 112 h = $6.987 por hora.
-5. **Hora de ejecución** (sugerido $4.800). Mostrarle que con 112 h vendidas eso da unos $537.000 por mes de mano de obra, y que en el cotizador hay referencias (salario mínimo, convenio gráfico) para comparar.
-6. **Hora de diseño** (sugerido $10.700) y **niveles de recargo**: adaptación 0% (Recomendado) / nuevo +25% / complejo o urgente +50%.
+5. **Hora de ejecución** (sugerido $4.800). Mostrarle que con 112 h vendidas eso da unos $537.000 por mes de mano de obra, y que en el cotizador hay referencias (salario mínimo, convenio gráfico) para comparar. Ofrecerle buscar **referencias de mercado de tarifas horarias** (ver `investigar_mercado.md`) antes de decidir.
+6. **Hora de diseño** (sugerido $10.700; también se puede ofrecer la búsqueda de referencias de mercado) y **niveles de recargo**: adaptación 0% (Recomendado) / nuevo +25% / complejo o urgente +50%.
 7. **Trabajo en el lugar.** Recargo de la hora en sitio: +30% (Recomendado) / +20% / +50%. Después el **cargo fijo por salida** en $.
 8. **Margen** normal sobre la venta: 25% (Recomendado) / 30% / 20%. **Margen mínimo** para descuentos por cantidad: 12% (Recomendado) / 15% / 10%.
 9. **Merma** por defecto en materiales: 5% (Recomendado) / 0% / 10%. Se puede poner una distinta por insumo (por ejemplo, film o vinilo).

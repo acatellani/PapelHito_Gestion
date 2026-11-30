@@ -1,6 +1,6 @@
 {
   "name": "papelhito-presupuestos",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Presupuestos de Papelhito: arma el costo real (materiales, mano de obra, desgaste de máquinas, gastos fijos) y genera el PDF para el cliente y el desglose interno.",
   "author": {
     "name": "Papelhito"

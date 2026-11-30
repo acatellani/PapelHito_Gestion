@@ -23,7 +23,12 @@ Para los PDFs usa Microsoft Edge, que ya viene con Windows. No hace falta instal
 
 - *"Tengo un pedido de 50 agendas A5 para un café"*
 - *"El papel fotográfico ahora sale $21.000 el paquete de 100"*
+- *"No sé cuánto sale el vinilo esmerilado, buscá una referencia"*
 - *"Pasá el P-2026-003 a aceptado"* · *"¿Qué presupuestos tengo pendientes?"*
+
+## Referencias de mercado
+
+Cuando falta un precio, un tiempo o una tarifa, el skill busca en Internet (solo Argentina, en pesos), propone un valor con rango, fuentes y fechas, y guarda únicamente lo que Rocio confirme. Esos datos quedan marcados como *referencia de mercado* con su fecha hasta que se verifiquen. Necesita que Claude Code tenga habilitada la búsqueda web.
 
 ## Actualizar
 
@@ -39,7 +44,7 @@ Los datos de Rocio (precios, recetas, presupuestos) viven en su carpeta de datos
 .claude-plugin/            plugin.json
 skills/presupuestos/
   SKILL.md                 flujo y reglas de conversación
-  referencias/             formato del pedido, cierre, puesta en marcha, estimar tinta
+  referencias/             formato del pedido, cierre, puesta en marcha, estimar tinta, investigar mercado
   scripts/papelhito.py     motor de cálculo + PDFs (solo librería estándar)
   plantillas/              HTML cliente / interno + logo
   datos_iniciales/         valores semilla (cotizador v6 + ejercicio agendas) y receta de agenda
@@ -49,7 +54,7 @@ tests/                     python -m unittest discover tests  (desde esta carpet
 ## Carpeta de datos de Rocio
 
 ```
-insumos.json  maquinas.json  perfiles_impresion.json  procesos.json  gastos_fijos.json  parametros.json
+insumos.json  maquinas.json  perfiles_impresion.json  procesos.json  gastos_fijos.json  parametros.json  mercado.json
 recetas/        productos guardados para reusar
 borradores/     pedido en curso
 presupuestos/   registro.csv + una carpeta por presupuesto (pedido, cálculo, PDFs, WhatsApp)

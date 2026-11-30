@@ -7,7 +7,9 @@ Comandos:
   check                         Verifica Python, carpeta de datos y navegador para PDF.
   init [--carpeta RUTA]         Crea la carpeta de datos con los valores iniciales.
   mostrar <coleccion>           Muestra insumos | maquinas | perfiles | procesos | fijos | parametros.
-  guardar <coleccion> <id> k=v  Crea o actualiza un registro (anota la fecha).
+  guardar <coleccion> <id> k=v  Crea o actualiza un registro (anota la fecha). También: --archivo parche.json
+  mercado-guardar <inv.json>    Guarda una investigación de mercado (con fuentes y fechas) y aplica el valor elegido.
+  mercado-ver [texto]           Muestra las investigaciones de mercado guardadas y si están vencidas.
   pendientes                    Lista los datos sin confirmar o vacíos.
   calcular <pedido.json>        Calcula el pedido y muestra el desglose (no guarda nada).
   emitir <pedido.json>          Numera, calcula, guarda y genera PDF cliente, PDF interno y WhatsApp.
@@ -48,6 +50,7 @@ COLECCIONES = {
     "procesos": "procesos.json",
     "fijos": "gastos_fijos.json",
     "parametros": "parametros.json",
+    "mercado": "mercado.json",
 }
 OK_ESTADOS = {"confirmado", "medido"}
 FORMATOS = {"A3": 2.0, "A4": 1.0, "A5": 0.5, "A6": 0.25, "CARTA": 1.007, "OFICIO": 1.19}
@@ -141,8 +144,15 @@ class Calculo:
             return
         self.avisos[clave] = (texto, nivel)
 
-    def chequear_estado(self, clave, nombre, estado):
+    def chequear_estado(self, clave, nombre, estado, reg=None):
         if estado not in OK_ESTADOS:
+            if estado == "mercado" and reg:
+                f = reg.get("fecha_consulta")
+                try:
+                    f = dt.date.fromisoformat(f).strftime("%d/%m/%Y")
+                except Exception:
+                    f = f or "fecha sin registrar"
+                nombre += f" · referencia de mercado del {f}"
             self.aviso(clave, nombre, estado or "referencia")
 
     def parametro(self, k, defecto=None):
@@ -150,7 +160,7 @@ class Calculo:
         if x is None or x.get("valor") is None:
             self.aviso("par:" + k, f"Parámetro '{k}' sin cargar", "pendiente")
             return defecto
-        self.chequear_estado("par:" + k, f"Parámetro: {x.get('nota', k).split('.')[0].split(':')[0]}", x.get("estado"))
+        self.chequear_estado("par:" + k, f"Parámetro: {x.get('nota', k).split('.')[0].split(':')[0]}", x.get("estado"), x)
         return x["valor"]
 
     # -- unitarios --
@@ -164,7 +174,7 @@ class Calculo:
         if p is None or not q:
             self.aviso("ins:" + iid, f"{nombre}: sin precio o cantidad, cuenta como $0", "pendiente")
             return 0.0, 0.0, nombre
-        self.chequear_estado("ins:" + iid, nombre, ins.get("estado"))
+        self.chequear_estado("ins:" + iid, nombre, ins.get("estado"), ins)
         merma = ins.get("merma_pct")
         if merma is None:
             merma = self.parametro("merma_pct", 0) or 0
@@ -181,7 +191,7 @@ class Calculo:
         if r is None or not v or not h:
             self.aviso("maq:" + mid, f"Desgaste {m.get('nombre', mid)}: faltan recambio, vida o horas de uso, cuenta como $0", "pendiente")
             return 0.0
-        self.chequear_estado("maq:" + mid, f"Desgaste {m.get('nombre', mid)}", m.get("estado"))
+        self.chequear_estado("maq:" + mid, f"Desgaste {m.get('nombre', mid)}", m.get("estado"), m)
         return (r / v + (num(m.get("mant_mes")) or 0)) / h
 
     def tasa_fijos(self):
@@ -192,7 +202,7 @@ class Calculo:
             if f.get("monto") is None:
                 self.aviso("fij:" + k, f"Gasto fijo '{f.get('nombre', k)}' sin cargar: cuenta como $0", "pendiente")
                 continue
-            self.chequear_estado("fij:" + k, f"Gasto fijo: {f.get('nombre', k)}", f.get("estado"))
+            self.chequear_estado("fij:" + k, f"Gasto fijo: {f.get('nombre', k)}", f.get("estado"), f)
             total += float(f["monto"])
         horas = (self.parametro("horas_mes", 0) or 0) * (self.parametro("pct_vendible", 0) or 0) / 100
         if horas <= 0:
@@ -221,7 +231,7 @@ class Calculo:
                 if base is None:
                     self.aviso("pro:" + pr["proceso"], f"Proceso '{pr['proceso']}' no existe: tiempo 0", "pendiente")
                     continue
-                self.chequear_estado("pro:" + pr["proceso"], f"Tiempo: {base.get('nombre', pr['proceso'])}", base.get("estado"))
+                self.chequear_estado("pro:" + pr["proceso"], f"Tiempo: {base.get('nombre', pr['proceso'])}", base.get("estado"), base)
                 datos = dict(base)
                 datos.update({k: v for k, v in pr.items() if k in ("min_persona", "min_maquina", "maquina")})
             else:
@@ -239,7 +249,7 @@ class Calculo:
             if perfil is None:
                 self.aviso("prf:" + str(pid), f"Perfil de impresión '{pid}' no existe: tinta $0", "pendiente")
                 continue
-            self.chequear_estado("prf:" + pid, f"Consumo de tinta {pid}", perfil.get("estado"))
+            self.chequear_estado("prf:" + pid, f"Consumo de tinta {pid}", perfil.get("estado"), perfil)
             fmt = str(im.get("formato", "A4")).upper()
             area = num(im.get("factor_area")) or FORMATOS.get(fmt)
             if area is None:
@@ -416,7 +426,7 @@ class Calculo:
         for it in items:
             for k, v in it["rubros"].items():
                 rubros[k] = rubros.get(k, 0.0) + v
-        orden = {"pendiente": 0, "estimado": 1, "referencia": 2}
+        orden = {"pendiente": 0, "estimado": 1, "mercado": 2, "referencia": 3}
         avisos = sorted(({"texto": t, "nivel": n} for t, n in self.avisos.values()), key=lambda a: (orden.get(a["nivel"], 3), a["texto"]))
         return {
             "fecha": hoy(),
@@ -719,12 +729,23 @@ def cmd_guardar(args):
     nuevo = reg is None
     reg = reg or {}
     cambios = []
-    for kv in args[2:]:
+    pares = []
+    resto = args[2:]
+    if "--archivo" in resto:
+        i = resto.index("--archivo")
+        parche = leer_json(resto[i + 1])
+        if not isinstance(parche, dict):
+            raise Error("El archivo de --archivo tiene que ser un objeto JSON con campo: valor")
+        pares += list(parche.items())
+        resto = resto[:i] + resto[i + 2:]
+    for kv in resto:
         if "=" not in kv:
             raise Error(f"'{kv}' no es campo=valor")
         k, v = kv.split("=", 1)
+        pares.append((k, parse_valor(v)))
+    for k, v in pares:
         antes = reg.get(k)
-        reg[k] = parse_valor(v)
+        reg[k] = v
         cambios.append(f"{k}: {antes!r} → {reg[k]!r}")
     reg["actualizado"] = hoy()
     d.c[col][rid] = reg
@@ -737,6 +758,8 @@ def cmd_guardar(args):
 def cmd_pendientes(args):
     d = Datos(carpeta_datos())
     for col, regs in d.c.items():
+        if col == "mercado":
+            continue
         for rid, r in regs.items():
             est = r.get("estado")
             vacio = [k for k in ("precio", "cantidad", "monto", "valor", "recambio", "vida_meses", "horas_mes", "ml_por_a4") if k in r and r[k] is None]
@@ -880,10 +903,75 @@ def cmd_receta_ver(args):
     print(p.read_text(encoding="utf-8"))
 
 
+VIGENCIA_MERCADO_DIAS = 30
+TIPOS_MERCADO = {"insumo", "tiempo", "tarifa", "precio_venta"}
+
+
+def edad_dias(iso):
+    try:
+        return (dt.date.today() - dt.date.fromisoformat(iso)).days
+    except Exception:
+        return None
+
+
+def cmd_mercado_guardar(args):
+    """Guarda una investigación de mercado y, si trae 'aplicar', actualiza el dato ya confirmado por Rocio."""
+    e = leer_json(args[0])
+    for k in ("id", "concepto", "tipo", "sugerido", "fuentes"):
+        if k not in e:
+            raise Error(f"Falta el campo '{k}' en la investigación")
+    if e["tipo"] not in TIPOS_MERCADO:
+        raise Error(f"tipo inválido: usar {sorted(TIPOS_MERCADO)}")
+    if not e["fuentes"]:
+        raise Error("Sin fuentes no se guarda: hace falta al menos una con url y fecha")
+    for f in e["fuentes"]:
+        if not f.get("url") or not f.get("fecha"):
+            raise Error("Cada fuente necesita url y fecha (la del precio o la de la consulta)")
+    e["consultado"] = hoy()
+    d = Datos(carpeta_datos())
+    d.c["mercado"][e["id"]] = e
+    d.guardar("mercado")
+    print(f"Investigación guardada: mercado/{e['id']} ({len(e['fuentes'])} fuentes)")
+    ap = e.get("aplicar")
+    if ap:
+        col, rid = nombre_col(ap["coleccion"]), ap["id"]
+        if col == "mercado":
+            raise Error("No se puede aplicar sobre 'mercado'")
+        reg = d.c[col].get(rid) or {}
+        for k, v in ap["campos"].items():
+            print(f"  {col}/{rid}.{k}: {reg.get(k)!r} → {v!r}")
+            reg[k] = v
+        reg.update({"estado": "mercado", "fecha_consulta": e["consultado"], "ref_mercado": e["id"], "actualizado": hoy()})
+        d.c[col][rid] = reg
+        d.guardar(col)
+        print(f"  Quedó marcado como 'mercado'. Pasa a 'confirmado' cuando Rocio lo verifique con su proveedor real.")
+
+
+def cmd_mercado_ver(args):
+    d = Datos(carpeta_datos())
+    filtro = " ".join(args).lower()
+    hallado = False
+    for mid, e in d.c["mercado"].items():
+        if filtro and filtro not in (mid + " " + e.get("concepto", "")).lower():
+            continue
+        hallado = True
+        edad = edad_dias(e.get("consultado", ""))
+        vig = "" if edad is None or edad <= VIGENCIA_MERCADO_DIAS else f" · VENCIDA (hace {edad} días, conviene volver a buscar)"
+        rango = e.get("rango") or {}
+        print(f"{mid} · {e.get('concepto')} · sugerido {e.get('sugerido')} {e.get('unidad', '')}"
+              f" · rango {rango.get('min')}–{rango.get('max')} · consultado {e.get('consultado')}{vig}")
+        for f in e["fuentes"]:
+            print(f"   - {f.get('titulo', f['url'])} ({f['fecha']}): {f.get('dato', '')} {f['url']}")
+        if e.get("justificacion"):
+            print(f"   Justificación: {e['justificacion']}")
+    if not hallado:
+        print("No hay investigaciones de mercado guardadas" + (f" que coincidan con '{filtro}'." if filtro else "."))
+
+
 COMANDOS = {
     "check": cmd_check, "init": cmd_init, "mostrar": cmd_mostrar, "guardar": cmd_guardar, "pendientes": cmd_pendientes,
     "calcular": cmd_calcular, "emitir": cmd_emitir, "estado": cmd_estado, "historial": cmd_historial,
-    "recetas": cmd_recetas, "receta-guardar": cmd_receta_guardar, "receta-ver": cmd_receta_ver,
+    "mercado-guardar": cmd_mercado_guardar, "mercado-ver": cmd_mercado_ver, "recetas": cmd_recetas, "receta-guardar": cmd_receta_guardar, "receta-ver": cmd_receta_ver,
 }
 
 

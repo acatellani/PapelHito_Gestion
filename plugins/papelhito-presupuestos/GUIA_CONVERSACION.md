@@ -190,10 +190,55 @@ El presupuesto sale con **líneas separadas**: rotulado, diseño, colocación y 
 
 ---
 
+## 7. Cuando no sabés cuánto cuesta algo: referencias de mercado
+
+Si te falta un precio, un tiempo o una tarifa, el skill puede **buscar en Internet (Argentina)** y proponerte una referencia. Los números de este ejemplo son inventados para mostrar el formato.
+
+> **Claude:** No tengo el precio del vinilo esmerilado. ¿Busco una referencia en Internet?
+> 1. Sí, busco (Recomendado)
+> 2. Lo cargo yo
+> 3. Dejarlo pendiente
+
+> **Rocio:** 1
+
+> **Claude:** Encontré esto (consultado hoy, 30/11/2026):
+>
+> **Sugerido: $11.000 por metro lineal** (mediana de 3 precios). Rango hallado: $9.000 a $14.000.
+>
+> Fuentes:
+> - Tienda A, 20/11/2026: $11.000 el metro.
+> - Tienda B, 18/11/2026: $9.000 el metro.
+> - Tienda C, 25/11/2026: $14.000 el metro.
+>
+> Justificación: son precios de lista, sin descuento por volumen. Dejé afuera una oferta de liquidación.
+>
+> ¿Qué hacemos?
+> 1. Usar $11.000 (Recomendado)
+> 2. Usar otro valor
+> 3. Dejarlo pendiente por ahora
+> 4. Buscar de nuevo con otros criterios
+
+> **Rocio:** Usá $10.500, mi proveedor me lo dejaba así.
+
+Claude guarda **tu valor**, no el sugerido. Queda marcado como *"referencia de mercado del 30/11/2026"* y aparece así en el PDF interno hasta que lo confirmes con tu proveedor real. Ahí le decís "confirmado" y listo.
+
+**Qué podés pedir:**
+- "¿Cuánto se cobra por colocar un vinilo en una vidriera?" (precio de venta de mercado)
+- "¿Cuánto tarda depilar un logo mediano?" (tiempo típico)
+- "¿Cuánto cobra por hora un diseñador gráfico?" (tarifa: te muestra junior, semi-senior y senior, y el equivalente por mes)
+- Después de un presupuesto: "¿estoy en línea con el mercado?" Te dice si tu precio cae por debajo, dentro o por encima del rango, sin decirte qué hacer.
+
+**Cosas para tener presentes:**
+- Es una **referencia con fecha**, no "el precio correcto". Con la inflación, pasados 30 días Claude te avisa que conviene volver a buscar.
+- Con menos de 3 fuentes te lo dice y te deja decidir.
+- Nada se guarda sin que vos elijas.
+
+---
+
 ## Reglas de oro
 
 1. **Si no sabés un dato, decilo.** Se carga como estimado o pendiente y se completa después.
 2. **Los PDFs "interno" no se mandan.** Tienen tus costos y tu ganancia.
-3. **Mirá siempre la lista de pendientes** en el resumen: cada dato sin confirmar hace que el costo real sea más alto que el calculado.
+3. **Mirá siempre la lista de pendientes** en el resumen: cada dato sin confirmar hace que el costo real sea más alto que el calculado. Los de mercado hay que verificarlos con tu proveedor.
 4. **Antes de mandar**, revisá el precio total. Si algo te parece raro, decile a Claude: "esto me parece muy alto/bajo, revisemos".
 5. **Los datos son tuyos.** Están en `Documentos\Papelhito`. Para el backup alcanza con copiar esa carpeta.

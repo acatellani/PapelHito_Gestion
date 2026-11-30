@@ -1,6 +1,6 @@
 ---
 name: presupuestos
-description: Arma presupuestos de Papelhito (papelería, diseño, vinilo, sublimación, eventos) con el costo real (materiales, mano de obra, diseño, desgaste de máquinas, gastos fijos y ganancia) y genera el PDF para el cliente, el desglose interno y el texto de WhatsApp. Usar cuando Rocio diga que tiene un pedido o quiere cotizar o presupuestar algo, cuando quiera actualizar precios de insumos, máquinas, tiempos o gastos fijos, cuando quiera ver o cambiar el estado de presupuestos anteriores, o cuando pida hacer o repetir la puesta en marcha.
+description: Arma presupuestos de Papelhito (papelería, diseño, vinilo, sublimación, eventos) con el costo real (materiales, mano de obra, diseño, desgaste de máquinas, gastos fijos y ganancia) y genera el PDF para el cliente, el desglose interno y el texto de WhatsApp. Usar cuando Rocio diga que tiene un pedido o quiere cotizar o presupuestar algo, cuando quiera actualizar precios de insumos, máquinas, tiempos o gastos fijos, cuando quiera ver o cambiar el estado de presupuestos anteriores, o cuando pida hacer o repetir la puesta en marcha. También cuando pregunte cuánto se cobra o cuánto cuesta algo en el mercado, o cuando falte un dato de costo y haya que buscar referencias en Internet.
 ---
 
 # Presupuestos Papelhito
@@ -11,7 +11,8 @@ Rocio es la dueña de Papelhito (diseñadora gráfica). Este skill la guía para
 
 - Español rioplatense, corto, práctico y cálido. Nada de jerga contable sin explicar.
 - **Una pregunta por vez.** Usar la herramienta de preguntas (AskUserQuestion) con **al menos 3 opciones**. La **recomendada va primera** y lleva "(Recomendado)" en la etiqueta. "Otra" siempre está disponible. Si el dato es un número, pedirlo en texto, mostrando el valor guardado como sugerencia.
-- No inventar precios ni tiempos. Si falta un dato, proponer una estimación explícita (y decir de dónde sale), o dejarlo **pendiente**: el cálculo lo cuenta como $0 y lo avisa.
+- No inventar precios ni tiempos. Si falta un dato de costo, **ofrecer buscar una referencia de mercado en Internet** (ver `referencias/investigar_mercado.md`). Rocio todavía está aprendiendo los costos del rubro, así que la búsqueda es la opción recomendada. Si no quiere buscar, proponer una estimación explícita (y decir de dónde sale) o dejarlo **pendiente**: el cálculo lo cuenta como $0 y lo avisa.
+- Todo valor que salga de Internet se muestra con **fuentes, fechas y justificación**, y **Rocio lo confirma antes de guardarlo**. Se presenta como referencia con fecha, nunca como "el precio correcto".
 - Nunca mostrar costos internos en lo que va al cliente.
 
 ## Motor de cálculo
@@ -22,7 +23,7 @@ Todo cálculo pasa por el script, nunca por aritmética a mano. En Windows se ll
 py "<carpeta de este skill>/scripts/papelhito.py" <comando> ...
 ```
 
-Comandos: `check`, `init [--carpeta RUTA]`, `mostrar <insumos|maquinas|perfiles|procesos|fijos|parametros>`, `guardar <coleccion> <id> campo=valor ...`, `pendientes`, `calcular <pedido.json>`, `emitir <pedido.json>`, `estado <numero> <estado>`, `historial`, `recetas`, `receta-guardar <nombre> <pedido.json> [--item N]`, `receta-ver <nombre>`.
+Comandos: `check`, `init [--carpeta RUTA]`, `mostrar <insumos|maquinas|perfiles|procesos|fijos|parametros|mercado>`, `guardar <coleccion> <id> campo=valor ...`, `pendientes`, `calcular <pedido.json>`, `emitir <pedido.json>`, `estado <numero> <estado>`, `historial`, `recetas`, `receta-guardar <nombre> <pedido.json> [--item N]`, `receta-ver <nombre>`, `mercado-guardar <investigacion.json>`, `mercado-ver [texto]`. Para cambiar varios campos de golpe, `guardar <coleccion> <id> --archivo parche.json`.
 
 ## 0. Al arrancar
 
@@ -41,7 +42,7 @@ Leer `referencias/formato_pedido.md` antes de escribir el primer pedido de la se
    - Seguir lo que Rocio describe y ordenarlo.
 
    Cada componente puede llevar **materiales**, **impresiones** y **procesos**.
-3. **Materiales.** Para cada insumo, decir el precio guardado y su fecha, y preguntar si sigue igual. Si cambió, `guardar insumos <id> precio=... estado=confirmado`. Si es un insumo nuevo, crearlo con nombre, precio de compra, cantidad que trae y unidad.
+3. **Materiales.** Para cada insumo, decir el precio guardado y su fecha, y preguntar si sigue igual. Si cambió, `guardar insumos <id> precio=... estado=confirmado`. Si es un insumo nuevo, crearlo con nombre, precio de compra, cantidad que trae y unidad. **Si no sabe el precio** (o el insumo está en $0 o pendiente), ofrecer la búsqueda de mercado. Si un precio tiene estado `mercado` y es de hace más de 30 días, avisarlo y ofrecer actualizarlo.
 4. **Impresiones.** Se definen por impresora × papel (común o fotográfico) × color (B/N o color) × cobertura (semiplena o plena), con el formato de la hoja y las caras impresas.
    - Si el perfil no existe, estimarlo con el rendimiento del fabricante (ver `referencias/estimar_tinta.md`), mostrarle la cuenta y guardarlo con `estado=estimado`.
    - Para texto o cobertura baja, usar el perfil semiplena con `fraccion` = cobertura ÷ 50%.
@@ -49,6 +50,7 @@ Leer `referencias/formato_pedido.md` antes de escribir el primer pedido de la se
 5. **Tiempos.** Separar siempre el tiempo de **persona** (cobra la hora de ejecución) del tiempo de **máquina** (carga el desgaste de esa máquina).
    - Usar los procesos guardados si existen.
    - Si no existen, preguntar el tiempo y ofrecer guardarlo como proceso para la próxima vez.
+   - Si no tiene idea de cuánto tarda (por ejemplo, depilar un logo o colocar en una vidriera), ofrecer buscar referencias de mercado para ese tiempo.
 6. **Diseño.** Preguntar si hay diseño y de qué nivel: adaptación, nuevo o complejo/urgente (los recargos están en `parametros.niveles_diseno`). También cómo se cobra:
    - Pedido a medida: `aparte` (recomendado).
    - Producto propio que se repite: `amortizado` en N unidades.
@@ -57,7 +59,8 @@ Leer `referencias/formato_pedido.md` antes de escribir el primer pedido de la se
 7. **Trabajo en el lugar** (colocación, armado de eventos). Horas en el lugar (llevan el recargo de la hora en sitio) y cantidad de salidas (cada una suma el cargo fijo por salida, sin margen).
 8. **Extras** (envío, embalaje) como monto en `extras`.
 9. **Descuento por cantidad.** Si la cantidad llega a un tramo (`parametros.tramos_cantidad`), preguntar si aplica el margen por tramo (`aplicar_tramo`).
-10. Escribir el pedido en `<carpeta de datos>/borradores/pedido_actual.json` y correr `calcular`. Mostrarle a Rocio un **resumen interno corto**: costo por unidad, precio, ganancia, a dónde va la plata y **los datos pendientes o estimados**. Si quiere ajustar algo, volver al paso que corresponda.
+10. Escribir el pedido en `<carpeta de datos>/borradores/pedido_actual.json` y correr `calcular`. Mostrarle a Rocio un **resumen interno corto**: costo por unidad, precio, ganancia, a dónde va la plata y **los datos pendientes, estimados o de mercado**. Si quiere ajustar algo, volver al paso que corresponda.
+11. **Chequeo de mercado (opcional).** Si el rubro es nuevo para ella, ofrecer comparar el precio final con precios de venta de mercado (`tipo: precio_venta`). Informar dónde cae su precio, sin decirle qué hacer.
 
 ## 2. Cerrar y emitir
 
@@ -87,6 +90,10 @@ Ofrecer guardar el producto como **receta** (`receta-guardar`) si es algo que pu
 ## 3. Actualizar datos
 
 "El papel A5 ahora sale $13.000": `guardar insumos papel_a5_80 precio=13000 estado=confirmado`. El script anota la fecha. Si no queda claro de qué insumo habla, mostrarle opciones con `mostrar insumos`. Lo mismo vale para máquinas (recambio, vida_meses, horas_mes, mant_mes), gastos fijos (monto, incluir), parámetros (`valor=`), perfiles y procesos. Después de cada cambio, confirmar en una línea qué cambió y cuánto valía antes.
+
+## 3 bis. Referencias de mercado
+
+Cada vez que Rocio pida "¿cuánto se cobra por…?" o "¿cuánto sale…?", o falte un dato de costo, seguir `referencias/investigar_mercado.md`: buscar en Internet (Argentina), mostrar el valor sugerido con rango, fuentes con fecha y justificación, y guardar solo lo que ella confirme. Para las tarifas horarias mostrar varias referencias y el equivalente mensual. `mercado-ver` muestra lo investigado antes; una investigación de más de 30 días está vencida.
 
 ## 4. Presupuestos anteriores
 

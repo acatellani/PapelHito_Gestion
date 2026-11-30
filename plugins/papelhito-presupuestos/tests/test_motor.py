@@ -134,5 +134,64 @@ class Comandos(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
+class Mercado(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        os.environ["PAPELHITO_CONFIG"] = str(self.tmp / "cfg.json")
+        ph.CONFIG = Path(os.environ["PAPELHITO_CONFIG"])
+        ph.main(["init", "--carpeta", str(self.tmp / "datos")])
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def inv(self, **cambios):
+        e = {"id": "vinilo_esmerilado", "concepto": "Vinilo esmerilado, por metro", "tipo": "insumo", "unidad": "m",
+             "rango": {"min": 9000, "max": 14000}, "sugerido": 11000, "criterio": "mediana de 3 precios",
+             "justificacion": "Se descartó una liquidación.",
+             "fuentes": [{"titulo": "Tienda A", "url": "https://a.example", "fecha": "2026-11-20", "dato": "$11.000 el metro"},
+                         {"titulo": "Tienda B", "url": "https://b.example", "fecha": "2026-11-18", "dato": "$9.000 el metro"},
+                         {"titulo": "Tienda C", "url": "https://c.example", "fecha": "2026-11-25", "dato": "$14.000 el metro"}],
+             "aplicar": {"coleccion": "insumos", "id": "vinilo_esmerilado", "campos": {"nombre": "Vinilo esmerilado", "precio": 10500, "cantidad": 1, "unidad": "m"}}}
+        e.update(cambios)
+        f = self.tmp / "inv.json"
+        f.write_text(json.dumps(e), encoding="utf-8")
+        return str(f)
+
+    def test_sin_fuentes_se_rechaza(self):
+        self.assertEqual(ph.main(["mercado-guardar", self.inv(fuentes=[])]), 1)
+        self.assertEqual(ph.Datos(self.tmp / "datos").c["mercado"], {})
+
+    def test_fuente_sin_fecha_se_rechaza(self):
+        self.assertEqual(ph.main(["mercado-guardar", self.inv(fuentes=[{"url": "https://a.example"}])]), 1)
+
+    def test_aplica_el_valor_elegido_y_marca_estado(self):
+        self.assertEqual(ph.main(["mercado-guardar", self.inv()]), 0)
+        d = ph.Datos(self.tmp / "datos")
+        reg = d.c["insumos"]["vinilo_esmerilado"]
+        self.assertEqual(reg["precio"], 10500)  # lo que eligió Rocio, no el sugerido
+        self.assertEqual(reg["estado"], "mercado")
+        self.assertEqual(reg["ref_mercado"], "vinilo_esmerilado")
+        self.assertIn("vinilo_esmerilado", d.c["mercado"])
+
+    def test_el_aviso_muestra_la_fecha_de_mercado(self):
+        ph.main(["mercado-guardar", self.inv()])
+        d = ph.Datos(self.tmp / "datos")
+        res = ph.Calculo(d).pedido({"items": [{"descripcion": "x", "cantidad": 2,
+                                               "materiales": [{"insumo": "vinilo_esmerilado", "cantidad": 3}]}]})
+        av = [a for a in res["avisos"] if a["nivel"] == "mercado"]
+        self.assertEqual(len(av), 1)
+        self.assertIn("referencia de mercado del " + ph.dt.date.today().strftime("%d/%m/%Y"), av[0]["texto"])
+        self.assertAlmostEqual(res["items"][0]["por_unidad"]["materiales"], 3 * 10500)
+
+    def test_guardar_con_archivo_y_pendientes(self):
+        parche = self.tmp / "parche.json"
+        parche.write_text(json.dumps({"precio": 15000, "cantidad": 1, "estado": "confirmado"}), encoding="utf-8")
+        self.assertEqual(ph.main(["guardar", "insumos", "vinilo_autoadhesivo_60", "--archivo", str(parche)]), 0)
+        r = ph.Datos(self.tmp / "datos").c["insumos"]["vinilo_autoadhesivo_60"]
+        self.assertEqual((r["precio"], r["estado"]), (15000, "confirmado"))
+        self.assertEqual(ph.main(["pendientes"]), 0)
+        self.assertEqual(ph.main(["mercado-ver"]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
