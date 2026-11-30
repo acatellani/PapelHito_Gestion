@@ -267,6 +267,27 @@ Con 2,5 metros a $7.000 y 30 minutos de coordinación, el taller cobra $17.500 y
 
 ---
 
+## 9. Cuando le pedís algo que el skill no hace
+
+Si pedís algo que el skill no sabe hacer, Claude te lo dice claro y te ofrece dejar listo un pedido para quien lo desarrolla. No se frena tu presupuesto.
+
+> **Rocio:** Este cliente me pide que el presupuesto salga con el IVA discriminado.
+
+> **Claude:** Eso el skill no lo hace hoy. Para agregarlo hay que modificar el skill, y eso lo hace quien lo desarrolla. Mientras tanto, puedo dejarte el precio final y aclarar el IVA en las notas del presupuesto. ¿Querés que prepare un pedido de cambio?
+> 1. Sí, generar el pedido de cambio (Recomendado)
+> 2. Resolverlo por ahora con la nota, sin pedir el cambio
+> 3. No hace falta, lo dejamos
+
+> **Rocio:** 1
+
+> **Claude:** Listo. Lo guardé en `Documentos\Papelhito\pedidos_de_cambio\2026-11-30_iva-discriminado.md` y te lo dejo acá para copiar. Pasáselo a quien desarrolla el skill. Cuando haya una versión nueva, se actualiza con `/plugin marketplace update papelhito`.
+
+El documento ya viene armado para pegarlo en una sesión de Claude Code: qué pediste, por qué hoy no se puede, qué debería pasar, qué datos nuevos hacen falta y cómo comprobar que quedó bien.
+
+**Cuándo lo ofrece:** cuando es algo que vas a necesitar de nuevo (un cálculo, un documento, un canal de venta, un informe), no por cosas de una sola vez ni por cambios de precios o datos, que se resuelven hablándole.
+
+---
+
 ## Reglas de oro
 
 1. **Si no sabés un dato, decilo.** Se carga como estimado o pendiente y se completa después.

@@ -11,6 +11,7 @@ Se usa la búsqueda web (WebSearch / WebFetch) de Claude Code. Si esas herramien
 | Falta el precio de un insumo, o Rocio dice "no sé cuánto sale" | `insumo` | vinilo autoadhesivo, papel ilustración, transfer |
 | Falta el tiempo típico de un proceso | `tiempo` | depilado de un logo, colocación de vinilo en vidriera |
 | Falta una tarifa horaria o Rocio duda de la que tiene | `tarifa` | hora de diseño gráfico, hora de colocación |
+| Faltan datos de una máquina (recambio, vida útil, mantenimiento) | `maquina` | plotter de corte, laminadora, guillotina |
 | Presupuesto terminado: ¿está en línea con el mercado? | `precio_venta` | rotulado de vidriera, 50 agendas A5 |
 
 Ofrecerlo con las opciones de siempre (la recomendada primero), por ejemplo: *"No tengo el precio del vinilo esmerilado. ¿Busco una referencia en Internet? 1) Sí (Recomendado) · 2) Lo cargo yo · 3) Dejarlo pendiente"*.
@@ -96,6 +97,7 @@ py scripts/papelhito.py mercado-guardar "<carpeta de datos>/borradores/investiga
 - `aplicar.campos` lleva **lo que Rocio eligió**, no necesariamente lo sugerido.
 - **Sin fuentes con url y fecha, el comando se niega a guardar.**
 - El dato queda con `estado: "mercado"`, la fecha y la referencia a la investigación. Aparece en el desglose interno como *"referencia de mercado del 30/11/2026"* hasta que lo confirme con su proveedor real. Entonces se pasa a `confirmado`.
+- Para `maquina`, `aplicar` apunta a `maquinas` (campos `recambio`, `vida_meses`, `mant_mes`; las `horas_mes` de uso las dice Rocio). Siempre se busca antes de sugerir un valor.
 - Para `tarifa` y `tiempo`, `aplicar` puede apuntar a `parametros` (por ejemplo `hora_diseno`, campo `valor`) o a `procesos` (campo `min_persona`).
 - Para `precio_venta` no se aplica nada: se guarda sin `aplicar` y se usa solo para comparar.
 

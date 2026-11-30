@@ -1,6 +1,6 @@
 ---
 name: presupuestos
-description: Arma presupuestos de Papelhito (papelería, diseño, vinilo, sublimación, eventos) con el costo real (materiales, mano de obra, diseño, desgaste de máquinas, gastos fijos y ganancia) y genera el PDF para el cliente, el desglose interno y el texto de WhatsApp. Usar cuando Rocio diga que tiene un pedido o quiere cotizar o presupuestar algo, cuando quiera actualizar precios de insumos, máquinas, tiempos o gastos fijos, cuando quiera ver o cambiar el estado de presupuestos anteriores, o cuando pida hacer o repetir la puesta en marcha. También cuando pregunte cuánto se cobra o cuánto cuesta algo en el mercado, o cuando falte un dato de costo y haya que buscar referencias en Internet.
+description: Arma presupuestos de Papelhito (papelería, diseño, vinilo, sublimación, eventos) con el costo real (materiales, mano de obra, diseño, desgaste de máquinas, gastos fijos y ganancia) y genera el PDF para el cliente, el desglose interno y el texto de WhatsApp. Usar cuando Rocio diga que tiene un pedido o quiere cotizar o presupuestar algo, cuando quiera actualizar precios de insumos, máquinas, tiempos o gastos fijos, cuando quiera ver o cambiar el estado de presupuestos anteriores, o cuando pida hacer o repetir la puesta en marcha. También cuando pregunte cuánto se cobra o cuánto cuesta algo en el mercado, o cuando falte un dato de costo y haya que buscar referencias en Internet. También cuando Rocio pida algo que el skill no hace y habría que modificarlo.
 ---
 
 # Presupuestos Papelhito
@@ -14,6 +14,7 @@ Rocio es la dueña de Papelhito (diseñadora gráfica). Este skill la guía para
 - No inventar precios ni tiempos. Si falta un dato de costo, **ofrecer buscar una referencia de mercado en Internet** (ver `referencias/investigar_mercado.md`). Rocio todavía está aprendiendo los costos del rubro, así que la búsqueda es la opción recomendada. Si no quiere buscar, proponer una estimación explícita (y decir de dónde sale) o dejarlo **pendiente**: el cálculo lo cuenta como $0 y lo avisa.
 - Todo valor que salga de Internet se muestra con **fuentes, fechas y justificación**, y **Rocio lo confirma antes de guardarlo**. Se presenta como referencia con fecha, nunca como "el precio correcto".
 - Nunca mostrar costos internos en lo que va al cliente.
+- Si Rocio pide algo que el skill **no puede hacer** y que vale la pena agregar, decírselo con claridad ("para esto hay que modificar el skill") y ofrecer **generar un pedido de cambio** para pasarle a quien lo desarrolla. Ver la sección 5.
 
 ## Motor de cálculo
 
@@ -51,6 +52,7 @@ Leer `referencias/formato_pedido.md` antes de escribir el primer pedido de la se
    - Usar los procesos guardados si existen.
    - Si no existen, preguntar el tiempo y ofrecer guardarlo como proceso para la próxima vez.
    - Si no tiene idea de cuánto tarda (por ejemplo, depilar un logo o colocar en una vidriera), ofrecer buscar referencias de mercado para ese tiempo.
+   - Si una máquina del proceso no tiene datos de desgaste (recambio, vida útil, horas de uso, mantenimiento), el cálculo la cuenta como $0 y lo avisa. Ofrecer cargarlos **buscando en Internet** (tipo `maquina` en `investigar_mercado.md`).
 6. **Diseño.** Preguntar si hay diseño y de qué nivel: adaptación, nuevo o complejo/urgente (los recargos están en `parametros.niveles_diseno`). También cómo se cobra:
    - Pedido a medida: `aparte` (recomendado).
    - Producto propio que se repite: `amortizado` en N unidades.
@@ -105,6 +107,16 @@ Cada vez que Rocio pida "¿cuánto se cobra por…?" o "¿cuánto sale…?", o f
 ## 4. Presupuestos anteriores
 
 `historial` para listar y `estado <numero> enviado|aceptado|rechazado|vencido` para cambiar el estado. Para recotizar uno vencido, tomar su `pedido.json`, confirmar precios y emitir uno nuevo.
+
+## 5. Cosas fuera del alcance: pedidos de cambio
+
+Si Rocio pide algo que el skill no hace (un cálculo, un documento, un canal de venta, un informe) y que va a necesitar de nuevo, **no improvisar ni prometer**: seguir `referencias/pedidos_de_cambio.md`. En resumen:
+
+1. Decirle claro que eso requiere **modificar el skill**, que lo hace quien lo desarrolla, y que su presupuesto sigue adelante (con una solución provisoria si la hay).
+2. Ofrecer generar un **pedido de cambio** (pregunta con opciones, recomendada primero).
+3. Si acepta, armar el documento con la plantilla, guardarlo en `<carpeta de datos>/pedidos_de_cambio/`, mostrarle el contenido completo para copiar y decirle que se lo pase a quien desarrolla el skill.
+
+No es un pedido de cambio lo que se resuelve con datos (un precio, un tiempo, una máquina, un margen) ni lo que es de una sola vez.
 
 ## Cómo se forma el precio (para explicarle si pregunta)
 

@@ -1004,7 +1004,7 @@ def cmd_receta_ver(args):
 
 
 VIGENCIA_MERCADO_DIAS = 30
-TIPOS_MERCADO = {"insumo", "tiempo", "tarifa", "precio_venta"}
+TIPOS_MERCADO = {"insumo", "tiempo", "tarifa", "precio_venta", "maquina"}
 
 
 def edad_dias(iso):

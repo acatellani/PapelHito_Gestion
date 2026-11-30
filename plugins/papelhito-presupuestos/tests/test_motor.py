@@ -265,6 +265,17 @@ class Mercado(unittest.TestCase):
         self.assertIn("referencia de mercado del " + ph.dt.date.today().strftime("%d/%m/%Y"), av[0]["texto"])
         self.assertAlmostEqual(res["items"][0]["por_unidad"]["materiales"], 3 * 10500)
 
+    def test_datos_de_una_maquina_se_aplican_y_quedan_como_mercado(self):
+        e = self.inv(id="plotter_corte", concepto="Plotter de corte 60 cm", tipo="maquina", unidad="$",
+                     sugerido=900000, aplicar={"coleccion": "maquinas", "id": "plotter_sigmaster",
+                                               "campos": {"recambio": 850000, "vida_meses": 60, "mant_mes": 6000, "horas_mes": 15}})
+        self.assertEqual(ph.main(["mercado-guardar", e]), 0)
+        m = ph.Datos(self.tmp / "datos").c["maquinas"]["plotter_sigmaster"]
+        self.assertEqual((m["recambio"], m["vida_meses"], m["estado"]), (850000, 60, "mercado"))
+        res = ph.Calculo(ph.Datos(self.tmp / "datos")).pedido({"items": [{"descripcion": "x", "cantidad": 1,
+            "procesos": [{"nombre": "corte", "min_maquina": 60, "maquina": "plotter_sigmaster"}]}]})
+        self.assertAlmostEqual(res["items"][0]["rubros"]["desgaste"], (850000 / 60 + 6000) / 15, delta=0.01)
+
     def test_guardar_con_archivo_y_pendientes(self):
         parche = self.tmp / "parche.json"
         parche.write_text(json.dumps({"precio": 15000, "cantidad": 1, "estado": "confirmado"}), encoding="utf-8")

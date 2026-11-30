@@ -30,6 +30,10 @@ Para los PDFs usa Microsoft Edge, que ya viene con Windows. No hace falta instal
 
 Si un proveedor hace parte del trabajo (por ejemplo, el corte de vinilo), se carga como servicio tercerizado: proveedor, precio por unidad y mínimo. En cada presupuesto se sugiere un margen del 50% y se pregunta, y se puede sumar el tiempo de coordinación de Rocio. El cliente lo ve como línea aparte o incluido en el precio, y en el desglose interno aparece como rubro propio.
 
+## Pedidos de cambio
+
+Si Rocio pide algo que el skill no hace y vale la pena agregar, Claude se lo dice y le ofrece generar un pedido de cambio: un documento en `Documentos\Papelhito\pedidos_de_cambio\` listo para pegar en una sesión de Claude Code abierta en este repo. Está pensado para quien desarrolla el skill.
+
 ## Referencias de mercado
 
 Cuando falta un precio, un tiempo o una tarifa, el skill busca en Internet (solo Argentina, en pesos), propone un valor con rango, fuentes y fechas, y guarda únicamente lo que Rocio confirme. Esos datos quedan marcados como *referencia de mercado* con su fecha hasta que se verifiquen. Necesita que Claude Code tenga habilitada la búsqueda web.
