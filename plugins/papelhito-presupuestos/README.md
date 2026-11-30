@@ -26,6 +26,10 @@ Para los PDFs usa Microsoft Edge, que ya viene con Windows. No hace falta instal
 - *"No sé cuánto sale el vinilo esmerilado, buscá una referencia"*
 - *"Pasá el P-2026-003 a aceptado"* · *"¿Qué presupuestos tengo pendientes?"*
 
+## Trabajos tercerizados
+
+Si un proveedor hace parte del trabajo (por ejemplo, el corte de vinilo), se carga como servicio tercerizado: proveedor, precio por unidad y mínimo. En cada presupuesto se sugiere un margen del 50% y se pregunta, y se puede sumar el tiempo de coordinación de Rocio. El cliente lo ve como línea aparte o incluido en el precio, y en el desglose interno aparece como rubro propio.
+
 ## Referencias de mercado
 
 Cuando falta un precio, un tiempo o una tarifa, el skill busca en Internet (solo Argentina, en pesos), propone un valor con rango, fuentes y fechas, y guarda únicamente lo que Rocio confirme. Esos datos quedan marcados como *referencia de mercado* con su fecha hasta que se verifiquen. Necesita que Claude Code tenga habilitada la búsqueda web.
@@ -54,7 +58,7 @@ tests/                     python -m unittest discover tests  (desde esta carpet
 ## Carpeta de datos de Rocio
 
 ```
-insumos.json  maquinas.json  perfiles_impresion.json  procesos.json  gastos_fijos.json  parametros.json  mercado.json
+insumos.json  maquinas.json  perfiles_impresion.json  procesos.json  gastos_fijos.json  parametros.json  mercado.json  tercerizados.json
 recetas/        productos guardados para reusar
 borradores/     pedido en curso
 presupuestos/   registro.csv + una carpeta por presupuesto (pedido, cálculo, PDFs, WhatsApp)

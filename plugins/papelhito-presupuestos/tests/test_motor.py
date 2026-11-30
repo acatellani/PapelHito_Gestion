@@ -134,6 +134,88 @@ class Comandos(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
+class Tercerizados(unittest.TestCase):
+    def setUp(self):
+        self.tmp = datos_temporales()
+        self.d = ph.Datos(self.tmp)
+        self.d.c["tercerizados"]["corte_vinilo_x"] = {"nombre": "Corte de vinilo", "proveedor": "Taller X", "unidad": "m",
+                                                      "precio": 7000, "minimo": 12000, "estado": "confirmado"}
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def calc(self, items):
+        return ph.Calculo(self.d).pedido({"items": items})
+
+    def test_linea_aparte_con_margen_50_y_coordinacion(self):
+        res = self.calc([{"descripcion": "Rotulado", "cantidad": 1, "materiales": [{"descripcion": "Vinilo", "costo_unitario": 1000}],
+                          "tercerizados": [{"servicio": "corte_vinilo_x", "cantidad": 2, "margen_pct": 50, "coordinacion_min": 30,
+                                            "descripcion_cliente": "Corte de vinilo"}]}])
+        it = res["items"][0]
+        base = 14000 + 0.5 * 4800 + 0.5 * res["fijos_por_hora"]
+        self.assertEqual(it["lineas"][1]["descripcion"], "Corte de vinilo")
+        self.assertEqual(it["lineas"][1]["precio_unitario"], 39790)  # base / 0,5 redondeado hacia arriba
+        self.assertAlmostEqual(it["lineas"][1]["precio_unitario"], base / 0.5, delta=10)
+        self.assertAlmostEqual(it["rubros"]["tercerizado"], 14000)
+        self.assertAlmostEqual(sum(it["rubros"].values()), res["total"], delta=0.01)
+
+    def test_el_tercerizado_no_encarece_el_producto(self):
+        base = {"descripcion": "Rotulado", "cantidad": 2, "materiales": [{"descripcion": "Vinilo", "costo_unitario": 1000}],
+                "procesos": [{"nombre": "Depilado", "min_persona": 30}]}
+        solo = self.calc([base])["items"][0]["lineas"][0]["precio_unitario"]
+        con = dict(base, tercerizados=[{"servicio": "corte_vinilo_x", "cantidad": 2, "margen_pct": 50, "coordinacion_min": 45}])
+        res = self.calc([con])["items"][0]
+        self.assertEqual(res["lineas"][0]["precio_unitario"], solo)
+        self.assertEqual(res["costo_unitario_produccion"], self.calc([base])["items"][0]["costo_unitario_produccion"])
+
+    def test_minimo_del_proveedor(self):
+        res = self.calc([{"descripcion": "x", "cantidad": 1, "tercerizados": [{"servicio": "corte_vinilo_x", "cantidad": 1, "margen_pct": 0}]}])
+        self.assertAlmostEqual(res["items"][0]["rubros"]["tercerizado"], 12000)
+
+    def test_item_solo_tercerizado_no_deja_linea_en_cero(self):
+        res = self.calc([{"descripcion": "Corte", "cantidad": 1, "tercerizados": [{"servicio": "corte_vinilo_x", "cantidad": 3, "margen_pct": 50,
+                                                                                    "descripcion_cliente": "Corte de vinilo 3 m"}]}])
+        lineas = res["items"][0]["lineas"]
+        self.assertEqual(len(lineas), 1)
+        self.assertEqual(lineas[0]["descripcion"], "Corte de vinilo 3 m")
+        self.assertEqual(lineas[0]["total"], 42000)
+
+    def test_incluido_se_reparte_en_el_precio_unitario(self):
+        res = self.calc([{"descripcion": "Producto", "cantidad": 10, "materiales": [{"descripcion": "algo", "costo_unitario": 100}],
+                          "tercerizados": [{"descripcion": "Troquelado", "proveedor": "Y", "costo_total": 10000, "margen_pct": 50,
+                                            "linea": "incluido"}]}])
+        it = res["items"][0]
+        self.assertEqual(len(it["lineas"]), 1)
+        self.assertEqual(it["lineas"][0]["precio_unitario"], 2140)  # 1000/10/0,75 + 20000/10 = 2133,33 -> 2140
+        self.assertAlmostEqual(it["rubros"]["tercerizado"], 10000)
+        self.assertAlmostEqual(sum(it["rubros"].values()), res["total"], delta=0.01)
+
+    def test_servicio_inexistente_avisa(self):
+        res = self.calc([{"descripcion": "x", "cantidad": 1, "tercerizados": [{"servicio": "no_existe", "cantidad": 1}]}])
+        self.assertTrue(any(a["nivel"] == "pendiente" and "no_existe" in a["texto"] for a in res["avisos"]))
+
+    def test_margen_sin_parametro_usa_50_y_avisa(self):
+        del self.d.c["parametros"]["margen_tercerizado"]
+        res = self.calc([{"descripcion": "x", "cantidad": 1, "tercerizados": [{"descripcion": "Y", "costo_total": 1000}]}])
+        self.assertAlmostEqual(res["items"][0]["lineas"][0]["margen_pct"], 50)
+        self.assertTrue(any("sin configurar" in a["texto"] for a in res["avisos"]))
+
+    def test_instalacion_vieja_recibe_el_parametro_nuevo_sin_perder_datos(self):
+        pp = self.tmp / "parametros.json"
+        viejo = json.loads(pp.read_text(encoding="utf-8"))
+        del viejo["margen_tercerizado"]
+        viejo["margen"]["valor"] = 31
+        pp.write_text(json.dumps(viejo), encoding="utf-8")
+        (self.tmp / "tercerizados.json").unlink()
+        nuevos = ph.completar_datos(self.tmp)
+        self.assertIn("parámetro margen_tercerizado", nuevos)
+        self.assertIn("tercerizados.json", nuevos)
+        d = ph.Datos(self.tmp)
+        self.assertEqual(d.c["parametros"]["margen"]["valor"], 31)  # lo de Rocio no se pisa
+        self.assertEqual(d.par("margen_tercerizado"), 50)
+        self.assertEqual(ph.completar_datos(self.tmp), [])
+
+
 class Mercado(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())

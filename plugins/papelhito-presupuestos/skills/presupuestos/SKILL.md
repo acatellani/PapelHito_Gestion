@@ -23,7 +23,7 @@ Todo cálculo pasa por el script, nunca por aritmética a mano. En Windows se ll
 py "<carpeta de este skill>/scripts/papelhito.py" <comando> ...
 ```
 
-Comandos: `check`, `init [--carpeta RUTA]`, `mostrar <insumos|maquinas|perfiles|procesos|fijos|parametros|mercado>`, `guardar <coleccion> <id> campo=valor ...`, `pendientes`, `calcular <pedido.json>`, `emitir <pedido.json>`, `estado <numero> <estado>`, `historial`, `recetas`, `receta-guardar <nombre> <pedido.json> [--item N]`, `receta-ver <nombre>`, `mercado-guardar <investigacion.json>`, `mercado-ver [texto]`. Para cambiar varios campos de golpe, `guardar <coleccion> <id> --archivo parche.json`.
+Comandos: `check`, `init [--carpeta RUTA]`, `mostrar <insumos|maquinas|perfiles|procesos|fijos|parametros|mercado|tercerizados>`, `guardar <coleccion> <id> campo=valor ...`, `pendientes`, `calcular <pedido.json>`, `emitir <pedido.json>`, `estado <numero> <estado>`, `historial`, `recetas`, `receta-guardar <nombre> <pedido.json> [--item N]`, `receta-ver <nombre>`, `mercado-guardar <investigacion.json>`, `mercado-ver [texto]`. Para cambiar varios campos de golpe, `guardar <coleccion> <id> --archivo parche.json`.
 
 ## 0. Al arrancar
 
@@ -57,6 +57,13 @@ Leer `referencias/formato_pedido.md` antes de escribir el primer pedido de la se
    - O `incluido` en el precio.
    - Si el cliente trae su archivo, no hay diseño.
 7. **Trabajo en el lugar** (colocación, armado de eventos). Horas en el lugar (llevan el recargo de la hora en sitio) y cantidad de salidas (cada una suma el cargo fijo por salida, sin margen).
+7 bis. **Trabajos tercerizados** (por ejemplo, el corte de vinilo mientras no tenga plotter). Preguntar si alguna parte la hace un proveedor. Para cada una:
+   - **Proveedor y costo.** Mirar `mostrar tercerizados`: si el servicio ya está guardado, confirmar el precio y la fecha. Si es nuevo, crearlo con `guardar tercerizados <id> nombre=... proveedor=... unidad=... precio=... minimo=...` (precio por unidad y, si lo tiene, el mínimo que cobra el proveedor). Si no sabe cuánto cobran, ofrecer la búsqueda de mercado. Si el proveedor le pasó un presupuesto puntual, se puede cargar como `costo_total` sin guardarlo.
+   - **Margen.** Sugerir el de `parametros.margen_tercerizado` (50%) **y preguntarlo cada vez**, porque cada trabajo es particular. Opciones: 50% (Recomendado) / 30% / 15% / Otro. Aclararle qué significa: con 50%, el cliente paga el doble de lo que cobra el proveedor. Siempre se pasa como `margen_pct` en el pedido.
+   - **Coordinación.** Preguntar cuánto tiempo le lleva coordinar con el proveedor (pasar el archivo, ir a buscarlo, controlarlo). Va en `coordinacion_min`: se cobra como tiempo suyo y lleva gastos fijos.
+   - **Cómo lo ve el cliente.** Línea aparte (`aparte`, Recomendado, pone en valor el servicio) o incluida en el precio del producto (`incluido`). Y con qué nombre sale en el PDF (`descripcion_cliente`).
+   - En el desglose interno aparece como rubro "Tercerizado (proveedores)", con el proveedor, lo que cobra y el margen aplicado.
+   - Cuando Rocio compre el equipamiento, ese mismo trabajo pasa a ser propio (procesos con tiempo de persona y de máquina) y el presupuesto se recalcula sin rehacerlo.
 8. **Extras** (envío, embalaje) como monto en `extras`.
 9. **Descuento por cantidad.** Si la cantidad llega a un tramo (`parametros.tramos_cantidad`), preguntar si aplica el margen por tramo (`aplicar_tramo`).
 10. Escribir el pedido en `<carpeta de datos>/borradores/pedido_actual.json` y correr `calcular`. Mostrarle a Rocio un **resumen interno corto**: costo por unidad, precio, ganancia, a dónde va la plata y **los datos pendientes, estimados o de mercado**. Si quiere ajustar algo, volver al paso que corresponda.

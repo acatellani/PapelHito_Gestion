@@ -235,6 +235,38 @@ Claude guarda **tu valor**, no el sugerido. Queda marcado como *"referencia de m
 
 ---
 
+## 8. Cuando un proveedor hace parte del trabajo (corte de vinilo)
+
+Mientras no tengas el plotter, el corte lo hace un taller. El skill lo trata como un **trabajo tercerizado**.
+
+> **Claude:** ¿Alguna parte la hace un proveedor?
+> 1. Sí, el corte de vinilo (Recomendado, es lo que vienen haciendo)
+> 2. Sí, otra cosa
+> 3. No, todo lo hago yo
+
+> **Rocio:** 1
+
+> **Claude:** ¿Quién lo hace y cuánto cobra? No tengo cargado ese servicio.
+> *(Ella dice, por ejemplo: "Taller X, $7.000 el metro, mínimo $12.000". Claude lo guarda para la próxima vez.)*
+
+> **Claude:** ¿Qué margen le ponemos a este trabajo?
+> 1. 50% (Recomendado): el cliente paga el doble de lo que cobra el taller
+> 2. 30%
+> 3. 15%
+> 4. Otro
+
+> **Rocio:** 1
+
+> **Claude:** ¿Cuánto tiempo te lleva coordinarlo (pasar el archivo, ir a buscarlo, revisarlo)?
+
+> **Claude:** ¿Cómo lo ve el cliente?
+> 1. Línea aparte: "Corte de vinilo" (Recomendado)
+> 2. Incluido en el precio del trabajo
+
+Con 2,5 metros a $7.000 y 30 minutos de coordinación, el taller cobra $17.500 y al cliente le va una línea "Corte de vinilo" por **$46.790**. En el PDF interno ves el proveedor, lo que cobra, el margen y cuánto del precio se va afuera. Cuando compres el plotter, el mismo trabajo pasa a ser propio y el presupuesto se recalcula.
+
+---
+
 ## Reglas de oro
 
 1. **Si no sabés un dato, decilo.** Se carga como estimado o pendiente y se completa después.

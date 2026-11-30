@@ -51,6 +51,7 @@ COLECCIONES = {
     "fijos": "gastos_fijos.json",
     "parametros": "parametros.json",
     "mercado": "mercado.json",
+    "tercerizados": "tercerizados.json",
 }
 OK_ESTADOS = {"confirmado", "medido"}
 FORMATOS = {"A3": 2.0, "A4": 1.0, "A5": 0.5, "A6": 0.25, "CARTA": 1.007, "OFICIO": 1.19}
@@ -280,6 +281,55 @@ class Calculo:
             acc["materiales"] += costo
             acc["detalle_materiales"].append({"concepto": nombre, "cantidad": round(cant, 4), "merma_pct": merma, "costo": costo})
 
+    # -- tercerizados --
+    def tercerizados(self, lista, h_ejec, tasa, paso):
+        """Trabajos que hace un proveedor. Las cantidades son del pedido completo (no por unidad)."""
+        out = []
+        for t in lista or []:
+            cant = float(t.get("cantidad", 1))
+            sid = t.get("servicio")
+            if sid:
+                sv = self.d.c["tercerizados"].get(sid)
+                if sv is None:
+                    self.aviso("ter:" + sid, f"Servicio tercerizado '{sid}' no existe: cuenta como $0", "pendiente")
+                    continue
+                nombre = sv.get("nombre", sid)
+                prov = t.get("proveedor") or sv.get("proveedor", "")
+                precio = num(sv.get("precio"))
+                if precio is None:
+                    self.aviso("ter:" + sid, f"{nombre}: sin precio del proveedor, cuenta como $0", "pendiente")
+                    costo = 0.0
+                else:
+                    self.chequear_estado("ter:" + sid, f"Tercerizado: {nombre}" + (f" ({prov})" if prov else ""), sv.get("estado"), sv)
+                    costo = max(precio * cant, num(sv.get("minimo")) or 0)
+            else:
+                nombre = t.get("descripcion", "Trabajo tercerizado")
+                prov = t.get("proveedor", "")
+                costo = num(t.get("costo_total"))
+                if costo is None:
+                    self.aviso("ter:" + nombre, f"{nombre}: sin costo del proveedor, cuenta como $0", "pendiente")
+                    costo = 0.0
+                else:
+                    self.aviso("ter:" + nombre, f"Tercerizado: {nombre}" + (f" ({prov})" if prov else "") + ": costo cargado a mano", "referencia")
+            m = t.get("margen_pct")
+            if m is None:
+                m = self.parametro("margen_tercerizado", None)
+                if m is None:
+                    m = 50
+                    self.aviso("par:margen_tercerizado_def", "Margen de tercerizados sin configurar: se usó 50% (sugerido)", "referencia")
+            m = float(m) / 100
+            if m >= 1:
+                raise Error("El margen de un tercerizado tiene que ser menor a 100%")
+            coord_min = float(t.get("coordinacion_min", 0) or 0)
+            coord_costo = coord_min / 60 * h_ejec
+            coord_fijos = coord_min / 60 * tasa
+            base = costo + coord_costo + coord_fijos
+            precio_venta = redondear_arriba(base / (1 - m), paso) if base > 0 else 0.0
+            out.append({"descripcion": t.get("descripcion_cliente") or nombre, "nombre": nombre, "proveedor": prov,
+                        "costo_proveedor": costo, "coord_costo": coord_costo, "coord_fijos": coord_fijos, "coord_min": coord_min,
+                        "margen_pct": m * 100, "precio": precio_venta, "linea": t.get("linea", "aparte"), "base": base})
+        return out
+
     # -- ítem --
     def item(self, it, idx):
         qty = int(it.get("cantidad", 1))
@@ -299,7 +349,7 @@ class Calculo:
         _, tasa = self.tasa_fijos()
 
         # por unidad -> por pedido
-        r = {k: 0.0 for k in ("materiales", "mano_obra", "diseno", "desgaste", "gastos_fijos", "traslado", "otros")}
+        r = {k: 0.0 for k in ("materiales", "tercerizado", "mano_obra", "diseno", "desgaste", "gastos_fijos", "traslado", "otros")}
         r["materiales"] = u["materiales"] * qty
         r["mano_obra"] = u["min_persona"] / 60 * h_ejec * qty
         r["desgaste"] = u["desgaste"] * qty
@@ -352,6 +402,15 @@ class Calculo:
         paso = self.parametro("redondeo", 0) or 0
 
         lineas = []
+        ters = self.tercerizados(it.get("tercerizados"), h_ejec, tasa, paso)
+        for t in ters:
+            if t["linea"] not in ("aparte", "incluido"):
+                raise Error("tercerizados[].linea tiene que ser aparte | incluido")
+            horas_persona += t["coord_min"] / 60
+        incl = [t for t in ters if t["linea"] == "incluido"]
+        apar = [t for t in ters if t["linea"] == "aparte"]
+        incl_precio = sum(t["precio"] for t in incl)
+        incl_costo = sum(t["base"] for t in incl)
         # producto: costo de producción + diseño incluido/amortizado
         costo_prod = r["materiales"] + r["mano_obra"] + r["desgaste"] + r["gastos_fijos"] + r["otros"]
         dis_en_producto = 0.0
@@ -371,10 +430,22 @@ class Calculo:
             r["diseno"] += dis_costo * parte
             r["gastos_fijos"] += dis_fijos * parte
         costo_prod += dis_en_producto
+        # los tercerizados (su costo y la coordinación) se suman a los rubros DESPUÉS de fijar el costo del producto,
+        # porque tienen su propia línea o su propio precio y no deben encarecer el producto
+        for t in ters:
+            r["tercerizado"] += t["costo_proveedor"]
+            r["mano_obra"] += t["coord_costo"]
+            r["gastos_fijos"] += t["coord_fijos"]
         pu_sin = costo_prod / qty / (1 - m)
-        pu = redondear_arriba(pu_sin, paso)
-        lineas.append({"descripcion": it["descripcion"], "cantidad": qty, "precio_unitario": pu, "total": pu * qty,
-                       "costo": costo_prod, "margen_pct": m * 100})
+        pu_sin_total = pu_sin + incl_precio / qty
+        pu = redondear_arriba(pu_sin_total, paso)
+        sin_producto = costo_prod == 0 and incl_precio == 0 and (apar or (dis_h > 0 and modo == "aparte") or sit_h > 0)
+        if not sin_producto:
+            lineas.append({"descripcion": it["descripcion"], "cantidad": qty, "precio_unitario": pu, "total": pu * qty,
+                           "costo": costo_prod + incl_costo, "margen_pct": m * 100})
+        for t in apar:
+            lineas.append({"descripcion": t["descripcion"], "cantidad": 1, "precio_unitario": t["precio"], "total": t["precio"],
+                           "costo": t["base"], "margen_pct": t["margen_pct"]})
 
         if dis_h > 0 and modo == "aparte":
             c = dis_costo + dis_fijos
@@ -405,8 +476,9 @@ class Calculo:
             "rubros": r,
             "costo_total": costo_total,
             "total": total,
-            "costo_unitario_produccion": costo_prod / qty,
-            "precio_unitario_sin_redondeo": pu_sin,
+            "costo_unitario_produccion": (costo_prod + incl_costo) / qty,
+            "precio_unitario_sin_redondeo": pu_sin_total,
+            "tercerizados": ters,
             "margen_pct": m * 100,
             "tramo_desde": desde,
             "por_unidad": {"materiales": u["materiales"], "min_persona": u["min_persona"], "min_maquina": u["min_maquina"],
@@ -449,6 +521,7 @@ def pesos(v, dec=0):
 
 RUBROS = [
     ("materiales", "Materiales"),
+    ("tercerizado", "Tercerizado (proveedores)"),
     ("mano_obra", "Mano de obra"),
     ("diseno", "Diseño"),
     ("desgaste", "Fondo de máquinas (desgaste)"),
@@ -541,7 +614,7 @@ def html_cliente(num, ped, res):
     })
 
 
-COLORES = {"materiales": "#7E6B8F", "mano_obra": "#A493B4", "diseno": "#C9A66B", "desgaste": "#6B8F84",
+COLORES = {"materiales": "#7E6B8F", "tercerizado": "#5B7FA6", "mano_obra": "#A493B4", "diseno": "#C9A66B", "desgaste": "#6B8F84",
            "gastos_fijos": "#B4B0BA", "traslado": "#8F7E6B", "otros": "#D8CFE0", "ganancia": "#1F7A5C"}
 
 
@@ -566,8 +639,14 @@ def html_interno(num, ped, res):
         rub = "".join(f"<tr><td>{e(n)}</td><td class='n'>{pesos(it['rubros'].get(k, 0))}</td></tr>" for k, n in RUBROS if abs(it['rubros'].get(k, 0)) >= 0.5)
         tramo = f" · tramo desde {it['tramo_desde']} u." if it["tramo_desde"] else ""
         extra = ""
+        if it["tercerizados"]:
+            filas_t = "".join(
+                f"<tr><td>{e(t['nombre'])}</td><td>{e(t['proveedor'] or '—')}</td><td class='n'>{pesos(t['costo_proveedor'])}</td>"
+                f"<td class='n'>{t['margen_pct']:.0f}%</td><td class='n'>{pesos(t['precio'])}</td></tr>" for t in it["tercerizados"])
+            extra += ("<table style='margin-top:8px'><thead><tr><th>Tercerizado</th><th>Proveedor</th><th class='n'>Costo proveedor</th>"
+                      f"<th class='n'>Margen</th><th class='n'>Precio</th></tr></thead><tbody>{filas_t}</tbody></table>")
         if it["diseno_pendiente_amortizar"] > 0.5:
-            extra = f"<p class='nota'>Diseño que queda por recuperar en próximas ventas: <b>{pesos(it['diseno_pendiente_amortizar'])}</b></p>"
+            extra += f"<p class='nota'>Diseño que queda por recuperar en próximas ventas: <b>{pesos(it['diseno_pendiente_amortizar'])}</b></p>"
         bloques.append(f"""
 <section class="item"><h3>{e(it['descripcion'])} <small>× {it['cantidad']}</small></h3>
 <p class="kpis"><span>Costo de producción por unidad <b>{pesos(it['costo_unitario_produccion'], 2)}</b></span>
@@ -669,13 +748,33 @@ def parse_valor(v):
         return v
 
 
+def completar_datos(carpeta):
+    """Agrega archivos y parámetros nuevos del plugin sin tocar nada de lo que Rocio ya cargó."""
+    nuevos = []
+    for fn in COLECCIONES.values():
+        if not (carpeta / fn).exists() and (INICIALES / fn).exists():
+            shutil.copy(INICIALES / fn, carpeta / fn)
+            nuevos.append(fn)
+    pp = carpeta / "parametros.json"
+    if pp.exists():
+        actual, base = leer_json(pp), leer_json(INICIALES / "parametros.json")
+        agregados = [k for k in base if k not in actual]
+        if agregados:
+            for k in agregados:
+                actual[k] = base[k]
+            escribir_json(pp, actual)
+            nuevos += [f"parámetro {k}" for k in agregados]
+    return nuevos
+
+
 def cmd_check(args):
     print(f"Python {sys.version.split()[0]}: OK")
     c = carpeta_datos(requerida=False)
     if c and c.exists():
         print(f"Carpeta de datos: {c}")
-        faltan = [fn for fn in COLECCIONES.values() if not (c / fn).exists()]
-        print("Archivos de datos: OK" if not faltan else f"Faltan archivos: {faltan}")
+        nuevos = completar_datos(c)
+        print("Archivos de datos: OK" if not nuevos else "Se agregaron datos nuevos del plugin: " + ", ".join(nuevos)
+              + " (revisar los pendientes con Rocio)")
     else:
         print("Carpeta de datos: NO CONFIGURADA → hacer la puesta en marcha (init)")
     nav = buscar_navegador()
@@ -702,6 +801,7 @@ def cmd_init(args):
             if not (carpeta / "recetas" / r.name).exists():
                 shutil.copy(r, carpeta / "recetas" / r.name)
                 creados.append("recetas/" + r.name)
+    creados += completar_datos(carpeta)
     CONFIG.parent.mkdir(parents=True, exist_ok=True)
     escribir_json(CONFIG, {"carpeta_datos": str(carpeta)})
     print(f"Carpeta de datos: {carpeta}")

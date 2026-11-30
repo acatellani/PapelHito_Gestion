@@ -32,6 +32,11 @@ Todas las cantidades de materiales, impresiones y procesos van **por unidad del 
       "diseno": {"horas": 2, "nivel": "nuevo", "modo": "aparte", "descripcion": "Diseño de tapa personalizada",
                  "unidades_amortizacion": 100},   // solo para modo "amortizado"
       "en_sitio": {"horas": 2, "salidas": 1, "descripcion": "Colocación en vidriera"},
+      "tercerizados": [                   // trabajos que hace un proveedor; cantidades del PEDIDO completo
+        {"servicio": "corte_vinilo_taller_x", "cantidad": 2.5, "margen_pct": 50, "coordinacion_min": 30,
+         "linea": "aparte", "descripcion_cliente": "Corte de vinilo"},
+        {"descripcion": "Troquelado", "proveedor": "Troqueles Y", "costo_total": 18000, "margen_pct": 40, "linea": "incluido"}
+      ],
       "extras": [{"descripcion": "Envío", "monto": 6000}],
       "aplicar_tramo": false
     }
@@ -60,6 +65,7 @@ Todas las cantidades de materiales, impresiones y procesos van **por unidad del 
 | `diseno.nivel` | Clave de `parametros.niveles_diseno` (`adaptacion`, `nuevo`, `complejo`). |
 | `diseno.modo` | `aparte` (línea propia en el presupuesto), `incluido` (sumado al precio del producto) o `amortizado` (se carga la parte proporcional a `cantidad / unidades_amortizacion`; el resto queda anotado como "por recuperar"). |
 | `en_sitio` | `horas` en el lugar (hora de ejecución + `recargo_sitio_pct`) y `salidas` (× `cargo_salida`, sin margen). Generan líneas aparte: colocación y traslado. |
+| `tercerizados[]` | Trabajo que hace un proveedor. Va **por pedido**, no por unidad. O bien `servicio` (id de `tercerizados.json`, con `cantidad` en la unidad del servicio; el costo es el mayor entre `precio × cantidad` y el `minimo` del proveedor), o bien `descripcion` + `costo_total` + `proveedor` para un presupuesto puntual. `margen_pct` (sobre la venta; por defecto el parámetro `margen_tercerizado`, pero se pregunta siempre). `coordinacion_min`: tiempo de Rocio coordinando (se cobra con la hora de ejecución y lleva gastos fijos). `linea`: `aparte` (línea propia en el presupuesto, por defecto) o `incluido` (se suma al precio unitario del producto). `descripcion_cliente`: el nombre que ve el cliente. |
 | `aplicar_tramo` | Usa el margen por tramo de cantidad en lugar del normal. |
 
 ## Unidades de los insumos

@@ -19,6 +19,7 @@ Antes de arrancar, explicarle en 2 líneas para qué sirve: dejar cargado cuánt
 6. **Hora de diseño** (sugerido $10.700; también se puede ofrecer la búsqueda de referencias de mercado) y **niveles de recargo**: adaptación 0% (Recomendado) / nuevo +25% / complejo o urgente +50%.
 7. **Trabajo en el lugar.** Recargo de la hora en sitio: +30% (Recomendado) / +20% / +50%. Después el **cargo fijo por salida** en $.
 8. **Margen** normal sobre la venta: 25% (Recomendado) / 30% / 20%. **Margen mínimo** para descuentos por cantidad: 12% (Recomendado) / 15% / 10%.
+8 bis. **Margen de trabajos tercerizados** (los que hace un proveedor): 50% (Recomendado) / 30% / 15%. Explicarle que con 50% el cliente paga el doble de lo que cobra el proveedor, y que en cada presupuesto se le va a volver a preguntar. → `guardar parametros margen_tercerizado valor=... estado=confirmado`
 9. **Merma** por defecto en materiales: 5% (Recomendado) / 0% / 10%. Se puede poner una distinta por insumo (por ejemplo, film o vinilo).
 10. **Máquinas.** Empezar por las que más usa. Para cada una: precio de recambio hoy, vida útil en meses, horas de uso por mes y mantenimiento por mes. Si no sabe, proponer valores razonables y dejarlos como `referencia`. Ejemplo para una L3210: vida 36 meses, 20 h/mes, mantenimiento $5.000/mes.
 11. Cerrar con `pendientes`: mostrarle lo que quedó sin confirmar, sin agobiar. Se completa de a poco, en cada presupuesto.
